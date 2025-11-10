@@ -14,7 +14,8 @@ export function AuthProvider({ children }) {
         "Content-Type": "application/json",
         credentials: "include",
       });
-      setUser({ email: data.user.email, role: data.user.role , id: data.user.id});
+      setUser({ email: data.user.email, role: data.user.role, id: data.user.id });
+      localStorage.setItem("token", data.token);
       return data;
     } catch (error) {
       console.error("Login failed:", error);
@@ -43,7 +44,9 @@ export function AuthProvider({ children }) {
 
 
   const logout = async () => {
-    const data = await api.post("/auth/logout");
+    const data = await api.post("/auth/logout", {}, {
+      "Authorization": `Bearer ${localStorage.getItem("token")}`,
+    });
     console.log(data)
     setUser(null);
   };
@@ -51,7 +54,8 @@ export function AuthProvider({ children }) {
     try {
       setLoading(true);
       const data = await api.post("/auth/refresh", {}, {
-        credentials: "include",
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`,
       });
       setUser({ email: data.user.email, role: data.user.role });
     } catch (error) {

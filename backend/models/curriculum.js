@@ -8,7 +8,7 @@ const CurriculumSchema = new mongoose.Schema({
       title: String,
       description: String,
       week: Number,
-      aiSuggestedPlan: String, // from AI assistant
+      aiSuggestedPlan: String,
     },
   ],
   lastUpdatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "teachers" },

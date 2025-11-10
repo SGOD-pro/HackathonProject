@@ -2,6 +2,7 @@
 import Class from "../models/class.js";
 import Attendance from "../models/attendence.js";
 import Student from "../models/student.js";
+import teachers from "../models/teachers.js";
 
 /**
  * Admin + Teacher
@@ -9,10 +10,11 @@ import Student from "../models/student.js";
  */
 export async function getClasses(_, user) {
   const filter = {};
-  if (user.role === "teacher") {
-    filter.teacherId = user._id;
-  }
 
+  const teacher = await teachers.findOne({ userId: user._id })
+  if (user.role === "teacher") {
+    filter.teacherId = teacher._id;
+  }
   const classes = await Class.find(filter)
     .select("name section subjects teacherId students")
     .populate({ path: "teacherId", select: "name email" })

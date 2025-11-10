@@ -6,7 +6,7 @@ const DashboardContext = createContext();
 
 export function DashboardProvider({ children }) {
     const { isAuthenticated } = useAuth();
-
+    const token = localStorage.getItem("token");
     const [stats, setStats] = useState({});
     const [attendance, setAttendance] = useState([]);
     const [subjects, setSubjects] = useState([]);
@@ -23,7 +23,7 @@ export function DashboardProvider({ children }) {
         if (!isAuthenticated) return;
         try {
             setLoading(true);
-            const data = await api.get("/dashboard/stats", { credentials: "include" });
+            const data = await api.get("/dashboard/stats", { "Authorization": `Bearer ${token}` });
             setStats(data);
             console.log(data)
         } catch (err) {
@@ -41,7 +41,7 @@ export function DashboardProvider({ children }) {
         if (!isAuthenticated) return;
         try {
             setLoading(true);
-            const data = await api.get("/admin/all-teachers", { credentials: "include" });
+            const data = await api.get("/admin/all-teachers", { "Authorization": `Bearer ${token}` });
             setTeachers(data.teachers);
             console.log("all teachers ", data.teachers)
         } catch (err) {
@@ -59,7 +59,7 @@ export function DashboardProvider({ children }) {
         if (!isAuthenticated) return;
         try {
             setLoading(true);
-            const data = await api.get(`/attendance/get-classes`, { credentials: "include" });
+            const data = await api.get(`/attendance/get-classes`, { "Authorization": `Bearer ${token}` });
             setClasses(data.classes);
             console.log("classes ", data.classes)
         } catch (err) {
@@ -75,7 +75,7 @@ export function DashboardProvider({ children }) {
         if (!isAuthenticated) return;
         try {
             setLoading(true);
-            const data = await api.get(`/dashboard/subjects`, { credentials: "include" });
+            const data = await api.get(`/dashboard/subjects`, { "Authorization": `Bearer ${token}` });
             setSubjects(data);
             console.log("subjects ", data)
         } catch (err) {
@@ -94,7 +94,7 @@ export function DashboardProvider({ children }) {
             const formattedDate = new Date(date).toISOString().split("T")[0];
             const data = await api.get(
                 `/attendance/class?classId=${classId}&date=${formattedDate}`,
-                { credentials: "include" }
+                { "Authorization": `Bearer ${token}` }
             );
             console.log("fetchAttendance", data)
             setAttendance(data.records || []);
@@ -117,7 +117,7 @@ export function DashboardProvider({ children }) {
             const data = await api.post(
                 "/attendance/mark",
                 { classId, date: new Date(), records },
-                { "Content-Type": "application/json" }
+                { "Content-Type": "application/json", "Authorization": `Bearer ${token}` }
             );
             setAttendance(data.attendance?.records || []);
             return data;
@@ -135,9 +135,7 @@ export function DashboardProvider({ children }) {
     const fetchCurriculum = useCallback(async (classId) => {
         try {
             setLoading(true);
-            const data = await api.get(`/curriculum/${classId}`, {
-                credentials: "include",
-            });
+            const data = await api.get(`/curriculum/${classId}`, {"Authorization": `Bearer ${token}` });
             setCurriculum(data.curriculum || []);
         } catch (err) {
             console.error("Failed to load curriculum:", err);
@@ -153,9 +151,7 @@ export function DashboardProvider({ children }) {
     const generateLessonPlan = useCallback(async (payload) => {
         try {
             setLoading(true);
-            const data = await api.post("/curriculum/generate", payload, {
-                credentials: "include",
-            });
+            const data = await api.post("/curriculum/generate", payload, {"Authorization": `Bearer ${token}` });
             // Update curriculum state
             setCurriculum((prev) =>
                 prev.map((c) =>

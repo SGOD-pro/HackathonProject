@@ -31,12 +31,15 @@ function AIAssistant() {
     const userMessage = { role: 'user', content: inputText };
     setMessages((m) => [...m, userMessage]);
     setInputText('');
+    setMessages((m) => [...m, { role: 'assistant', content: '' }]);
 
-    const resp = await fetch('http://localhost:8080/api/v1/chat/stream', {
+    const resp = await fetch('http://10.5.157.124:8080/api/v1/chat/stream', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: inputText }),
-      credentials: 'include'
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      },
+      body: JSON.stringify({ prompt: inputText }),
     });
 
     const reader = resp.body.getReader();
@@ -48,13 +51,18 @@ function AIAssistant() {
       const { value, done: readerDone } = await reader.read();
       done = readerDone;
       const chunk = decoder.decode(value);
+      console.log(chunk)
       const lines = chunk.split('\n\n').filter(Boolean);
       for (const line of lines) {
         if (!line.startsWith('data:')) continue;
         const data = JSON.parse(line.slice(5));
         if (data.type === 'message') {
           aiContent += data.content;
-          setMessages((prev) => [...prev.slice(0, -1), { role: 'assistant', content: aiContent }]);
+          setMessages((prev) => {
+            const updated = [...prev];
+            updated[updated.length - 1] = { role: 'assistant', content: aiContent };
+            return updated;
+          });
         }
       }
     }
@@ -85,7 +93,10 @@ function AIAssistant() {
                 {message.role === 'assistant' ? <Bot size={20} /> : <User size={20} />}
               </div>
               <div className="message-content">
-                <p>{message.content}</p>
+                {message.role === 'assistant' ? <div
+                  className="message-content"
+                  dangerouslySetInnerHTML={{ __html: message.content }}
+                ></div> : <p>{message.content}</p>}
                 <span className="message-time">
                   {message.timestamp
                     ? new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })

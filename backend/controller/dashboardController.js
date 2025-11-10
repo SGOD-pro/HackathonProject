@@ -59,8 +59,7 @@ export const getSubjects = async (req, res) => {
         const id = String(req.user._id)
         console.log(req.user._id)
         let result = await teachers.findOne({ userId: id }).distinct("subjects")
-        console.log("teacher", result)
-        if (!result) {
+        if (!result||result.length===0) {
             result = await teachers.distinct("subjects")
         }
         return res.status(200).json(result)

@@ -1,22 +1,13 @@
 class ApiClient {
-  // constructor(baseURL = "http://10.5.157.124:8080/api/v1") {
-  //   this.baseURL = baseURL;
-  // }
-  constructor(baseURL = "http://localhost:8080/api/v1") {
+  constructor(baseURL = "http://10.5.157.124:8080/api/v1") {
     this.baseURL = baseURL;
   }
+  // constructor(baseURL = "http://localhost:8080/api/v1") {
+  //   this.baseURL = baseURL;
+  // }
   async request(endpoint, options = {}) {
     try {
-      console.log({
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          ...(options.headers || {}),
-        },
-        ...options,
-      });
       const response = await fetch(`${this.baseURL}${endpoint}`, {
-        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           ...(options.headers || {}),
@@ -52,7 +43,7 @@ class ApiClient {
   }
 
   async post(endpoint, body = {}, headers = {}) {
-    console.log("from post",JSON.stringify(body))
+    console.log("from post", JSON.stringify(body))
     return this.request(endpoint, {
       method: "POST",
       body: JSON.stringify(body),

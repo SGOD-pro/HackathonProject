@@ -1,5 +1,4 @@
-import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+
 import dotenv from "dotenv";
 import User from "./models/user.js";
 import Teacher from "./models/teachers.js";

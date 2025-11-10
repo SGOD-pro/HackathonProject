@@ -22,17 +22,17 @@ export class ChatNVDIA extends ChatOpenAI {
             },
         });
     }
-    async *_streamResponseChunks(input, options) {
-    // 👇 sanitize NVIDIA-style fields
-    for await (const chunk of super._streamResponseChunks(input, options)) {
-      if (chunk && typeof chunk === "object") {
-        delete chunk.total_tokens;
-        delete chunk.completion_tokens;
-        delete chunk.prompt_tokens;
-      }
-      yield chunk;
-    }
-  }
+    // async *_streamResponseChunks(input, options) {
+    // // 👇 sanitize NVIDIA-style fields
+    // for await (const chunk of super._streamResponseChunks(input, options)) {
+    //   if (chunk && typeof chunk === "object") {
+    //     delete chunk.total_tokens;
+    //     delete chunk.completion_tokens;
+    //     delete chunk.prompt_tokens;
+    //   }
+    //   yield chunk;
+    // }
+  // }
 }
 
 // const llm = new ChatNVDIA({});
